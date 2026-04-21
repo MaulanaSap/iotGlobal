@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ESP32 Cloud Control</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script> <!-- Library untuk Connect ke MQTT -->
+    <style>
+        body { font-family: Arial; text-align: center; margin-top: 50px; background: #f4f4f4; }
+        button { font-size: 20px; padding: 15px 30px; margin: 10px; cursor: pointer; border-radius: 8px; border: none; color: white; }
+        .on { background-color: #4CAF50; }
+        .off { background-color: #f44336; }
+        #status { font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h2>ESP32 MQTT Control</h2>
+    <p>Status Koneksi: <span id="status">Menghubungkan...</span></p>
+    
+    <button class="on" onclick="sendMQTT('ON')">NYALAKAN LED</button>
+    <button class="off" onclick="sendMQTT('OFF')">MATIKAN LED</button>
+
+    <script>
+        // Konfigurasi koneksi ke broker via WebSockets
+        const broker = 'wss://broker.emqx.io:8084/mqtt';
+        const topic = 'esp32/led/kontrol';
+        const client = mqtt.connect(broker);
+
+        client.on('connect', () => {
+            document.getElementById('status').innerText = 'Terhubung ke Broker!';
+            document.getElementById('status').style.color = 'green';
+        });
+
+        client.on('error', (err) => {
+            console.error('Koneksi Gagal: ', err);
+            document.getElementById('status').innerText = 'Gagal Koneksi';
+        });
+
+        function sendMQTT(command) {
+            if (client.connected) {
+                client.publish(topic, command);
+                console.log("Pesan terkirim:", command);
+            } else {
+                alert("Broker belum terhubung!");
+            }
+        }
+    </script>
+</body>
+</html>
